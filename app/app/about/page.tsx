@@ -276,6 +276,25 @@ export default async function AboutPage() {
           </li>
         </ul>
 
+        <h2 id="local-planning" className="scroll-mt-28">From the map to a local coverage check</h2>
+        <p>
+          Pick a fictional clinic and a shift. Use the map to ask where a referral
+          might need a backup. RUCC describes an area. A mapped address cannot
+          assign a resource tier, show whether a service accepts referrals or supply
+          the individual distance input to a risk score. Keep the cultures, languages
+          and decision rights of the community in view during planning.
+        </p>
+        <ol>
+          <li><strong>Identify the task.</strong> Ask who can review a request during that shift, when a response is due and who covers an absence.</li>
+          <li><strong>Verify each function.</strong> Mark demonstrated local coverage L, a partner’s explicit acceptance P, a known gap G or an unverified function U. Start with U even when a record is nearby.</li>
+          <li><strong>Rehearse the return.</strong> If advice is accepted but follow-up is still pending, record a local owner, backup and next check. A message receipt alone does not transfer responsibility.</li>
+        </ol>
+        <p>
+          <a href="https://heartlandprotocol.org/implementation#resources" rel="noreferrer">Get the eight-function worksheet</a>
+          {" "}or{" "}<a href="https://app.heartlandprotocol.org/guide#implementation-readiness" rel="noreferrer">rehearse a missed handoff</a>.
+          Toolkit v3.5.0-rc.1 is a review candidate for synthetic exercises only. The Atlas sends no area or filter selections to these tools.
+        </p>
+
         <h2 id="citation-and-license">Citation and license</h2>
         <p>
           Muller Ferreira V. <em>Rural Cardiology Desert Atlas</em>. Software

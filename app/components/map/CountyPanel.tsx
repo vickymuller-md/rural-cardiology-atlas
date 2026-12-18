@@ -29,6 +29,7 @@ export function CountyPanel({ county, onClose }: Props) {
         <Link className="mt-3 inline-block underline" href="/about">
           Definitions and limits
         </Link>
+        <p className="mt-3">Planning a referral? <Link className="underline" href="/about#local-planning">Check coverage by shift</Link> with the team.</p>
       </aside>
     );
   }
@@ -129,6 +130,10 @@ export function CountyPanel({ county, onClose }: Props) {
         {RECORD_DEFINITION} {DISTANCE_DEFINITION} {county.n_cah > 0 && CAH_DEFINITION}
       </p>
 
+      <p className="text-sm leading-relaxed">
+        Keep local coverage unverified until the service confirms it.
+        {" "}<Link className="underline" href="/about#local-planning">Plan a handoff exercise</Link>
+      </p>
       <div className="flex flex-wrap gap-2 text-sm">
         <Link
           href={`/county/${county.fips}`}

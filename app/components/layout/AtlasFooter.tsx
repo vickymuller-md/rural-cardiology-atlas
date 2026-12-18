@@ -14,6 +14,7 @@ export function AtlasFooter() {
         </p>
         <div className="flex flex-wrap gap-x-5 gap-y-2">
           <a className="underline" href="/about">Methodology and limitations</a>
+          <a className="underline" href="/about#local-planning">Local coverage exercise</a>
           <a className="underline" href={atlasReferences.software}>Atlas v0.3.0 on Zenodo</a>
           <a className="underline" href={atlasReferences.dataset}>Map data v0.2.0</a>
           <a

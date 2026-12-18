@@ -64,6 +64,18 @@ describe("Atlas map controls", () => {
   });
 });
 
+describe("coverage exercise", () => {
+  it("keeps the exercise separate from area selection and proximity", () => {
+    const { rerender } = render(<CountyPanel county={null} onClose={() => undefined} />);
+    expect(screen.getByRole("link", { name: "Check coverage by shift" })).toHaveAttribute("href", "/about#local-planning");
+    for (const n of [0, 7]) {
+      rerender(<CountyPanel county={makeCounty({ n_cardiologists: n })} onClose={() => undefined} />);
+      expect(screen.getByText(/Keep local coverage unverified/)).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Plan a handoff exercise" })).toHaveAttribute("href", "/about#local-planning");
+    }
+  });
+});
+
 describe("controlled public labels", () => {
   it("renders authoritative summary percentages directly and uses a facility denominator", () => {
     render(<StatsBar summary={makeSummary()} />);

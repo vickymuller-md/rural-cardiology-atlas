@@ -114,6 +114,18 @@ export default async function CountyPage({
         </p>
       </section>
 
+      <section className="break-inside-avoid rounded-lg border border-[var(--color-grid)] p-5 text-sm leading-relaxed">
+        <h2 className="text-base font-semibold">What still needs local confirmation?</h2>
+        <p className="mt-2">For a fictional referral, identify the task, shift and backup.
+          A mapped record cannot establish site capacity or assign a resource tier.</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Which service explicitly accepted the task and during what hours?</li>
+          <li>Who arranges the next visit if that service only offers advice?</li>
+          <li>How will the local team acknowledge the plan during an outage?</li>
+        </ul>
+        <a className="mt-3 inline-block underline" href="/about#local-planning">Review the local planning steps</a>
+      </section>
+
       <footer className="text-xs text-[var(--color-stone)] no-print">
         See{" "}
         <a className="underline" href="/about">
