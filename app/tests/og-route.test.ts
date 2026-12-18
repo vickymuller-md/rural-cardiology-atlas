@@ -35,7 +35,7 @@ describe("dynamic OG county copy", () => {
     );
     expect(ogCopyForFips("01991", index).title).not.toContain("County County");
     expect(ogCopyForFips("09110", index).subtitle).toContain(
-      "2 qualifying providers assigned"
+      "2 mapped NPI records"
     );
     expect(ogCopyForFips("09110", index).tag).toBe("AREA REPORT");
     expect(ogCopyForFips("09110", index).tag).not.toContain("COUNTY");

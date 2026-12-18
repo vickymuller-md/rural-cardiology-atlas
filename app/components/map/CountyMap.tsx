@@ -44,6 +44,21 @@ const STATE_VIEW_OVERRIDES: Record<string, { center: [number, number]; zoom: num
   HI: { center: [-157.5, 20.7], zoom: 4.5 },
 };
 
+function areaLabel(c: County, metric: ChoroplethMetric): string {
+  const name = `${c.county}, ${c.state}`;
+  if (metric === "cah-20") {
+    return c.n_cah === 0
+      ? `${name}. No mapped Critical Access Hospital.`
+      : `${name}. ${c.n_cah_20plus_miles_to_nearest_cardiologist} of ${c.n_cah} mapped Critical Access Hospitals at least 20 miles from the nearest mapped cardiology record.`;
+  }
+  if (metric === "distance") {
+    return c.miles_to_nearest_cardiologist == null
+      ? `${name}. Distance unavailable.`
+      : `${name}. ${c.miles_to_nearest_cardiologist.toFixed(1)} great-circle miles from the Census internal point to the nearest mapped cardiology record.`;
+  }
+  return `${name}. ${c.n_cardiologists} mapped cardiology record${c.n_cardiologists === 1 ? "" : "s"}.`;
+}
+
 export function CountyMap({
   counties,
   metric,
@@ -121,7 +136,7 @@ export function CountyMap({
         "bg-[var(--color-panel)]"
       )}
       role="application"
-      aria-label="US map of counties and county equivalents with qualifying NPPES-listed provider access metrics"
+      aria-label="US map of counties and county equivalents with adult cardiology records and proximity measures"
     >
       {!topo && (
         <div className="absolute inset-0 flex items-center justify-center text-sm text-[var(--color-stone)]">
@@ -148,16 +163,17 @@ export function CountyMap({
                   const fips = String(geo.id ?? "").padStart(5, "0");
                   const inState = !stateFipsPrefix || fips.startsWith(stateFipsPrefix);
                   const c: County | undefined = counties[fips];
-                  const fill = inState ? colorFor(c, metric) : "var(--color-panel-hi)";
+                  const selectable = inState && !!c;
+                  const fill = selectable ? colorFor(c, metric) : "var(--color-panel-hi)";
                   const isSelected = selectedFips === fips;
-                  const opacity = inState ? 1 : 0.35;
+                  const opacity = selectable ? 1 : 0.35;
                   return (
                     <Geography
                       key={fips}
                       geography={geo}
-                      onClick={inState ? () => onSelect(fips) : undefined}
+                      onClick={selectable ? () => onSelect(fips) : undefined}
                       onKeyDown={
-                        inState
+                        selectable
                           ? (e: React.KeyboardEvent) => {
                               if (e.key === "Enter" || e.key === " ") {
                                 e.preventDefault();
@@ -166,15 +182,11 @@ export function CountyMap({
                             }
                           : undefined
                       }
-                      tabIndex={inState ? 0 : -1}
-                      role={inState ? "button" : "presentation"}
-                      aria-label={
-                        c && inState
-                          ? `${c.county}, ${c.state}. ${c.n_cardiologists} qualifying NPPES-listed provider${c.n_cardiologists === 1 ? "" : "s"} assigned.`
-                          : undefined
-                      }
+                      tabIndex={selectable ? 0 : -1}
+                      role={selectable ? "button" : "presentation"}
+                      aria-label={selectable ? areaLabel(c, metric) : undefined}
                       className={cn(
-                        inState ? "atlas-county" : "atlas-county-dim",
+                        selectable ? "atlas-county" : "atlas-county-dim",
                         isSelected && "is-selected"
                       )}
                       style={{
@@ -184,13 +196,13 @@ export function CountyMap({
                           stroke: "#ffffff",
                           strokeWidth: 0.25,
                           outline: "none",
-                          pointerEvents: inState ? "auto" : "none",
+                          pointerEvents: selectable ? "auto" : "none",
                         },
                         hover: {
                           fill,
-                          fillOpacity: inState ? 1 : opacity,
+                          fillOpacity: selectable ? 1 : opacity,
                           stroke: "var(--color-cool)",
-                          strokeWidth: inState ? 0.6 : 0.25,
+                          strokeWidth: selectable ? 0.6 : 0.25,
                           outline: "none",
                         },
                         pressed: {

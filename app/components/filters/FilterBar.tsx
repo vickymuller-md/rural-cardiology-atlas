@@ -1,6 +1,6 @@
 "use client";
 
-import type { FilterState } from "@/lib/filters";
+import { RUCC_OPTIONS, type FilterState } from "@/lib/filters";
 import { ALL_STATE_ABBRS, STATE_ABBR_TO_NAME } from "@/lib/fips";
 
 interface Props {
@@ -30,36 +30,53 @@ export function FilterBar({ value, onChange }: Props) {
         </select>
       </div>
 
+      <div className="flex min-w-0 items-center gap-2">
+        <label htmlFor="rucc" className="shrink-0">RUCC 2023</label>
+        <select
+          id="rucc"
+          value={value.rucc ?? ""}
+          onChange={(e) => onChange({
+            rucc: RUCC_OPTIONS.find(([key]) => key === e.target.value)?.[0] ?? null,
+          })}
+          className="min-w-0 rounded-md border border-[var(--color-grid)] bg-white px-2 py-1.5 text-[var(--color-cool)]"
+        >
+          <option value="">All codes</option>
+          {RUCC_OPTIONS.map(([key, label]) => (
+            <option key={key} value={key}>{label}</option>
+          ))}
+        </select>
+      </div>
       <Toggle
-        label="Rural only"
-        checked={value.ruralOnly}
-        onChange={(v) => onChange({ ruralOnly: v })}
-      />
-      <Toggle
-        label="CAH only"
+        label="Has a mapped CAH"
         checked={value.cahOnly}
         onChange={(v) => onChange({ cahOnly: v })}
       />
       <Toggle
-        label="HPSA overlay"
+        label="Primary-care HPSA"
         checked={value.hpsaOnly}
         onChange={(v) => onChange({ hpsaOnly: v })}
       />
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
         <span className="text-[var(--color-stone)]">Color by</span>
         <div className="flex rounded-md border border-[var(--color-grid)]">
           <MetricButton
             active={value.metric === "density"}
             onClick={() => onChange({ metric: "density" })}
           >
-            Density
+            Records
           </MetricButton>
           <MetricButton
             active={value.metric === "distance"}
             onClick={() => onChange({ metric: "distance" })}
           >
-            Distance
+            Area miles
+          </MetricButton>
+          <MetricButton
+            active={value.metric === "cah-20"}
+            onClick={() => onChange({ metric: "cah-20" })}
+          >
+            CAHs ≥20 mi
           </MetricButton>
         </div>
       </div>
@@ -102,8 +119,9 @@ function MetricButton({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={
-        "px-3 py-1.5 text-sm transition " +
+        "px-2 py-1.5 text-xs transition sm:px-3 sm:text-sm " +
         (active
           ? "bg-[var(--color-signal-deep)] text-white"
           : "bg-white text-[var(--color-cool)] hover:bg-[var(--color-panel-hi)]")

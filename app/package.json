@@ -1,6 +1,6 @@
 {
   "name": "rural-cardiology-atlas",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Versioned county-level planning atlas of adult-cardiology access indicators",
   "homepage": "https://atlas.heartlandprotocol.org",

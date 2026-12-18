@@ -9,14 +9,20 @@ The offline analytical pipeline publishes two byte-identical asset pairs:
 the 50 states and District of Columbia. `summary.json` is generated from
 unrounded analytical values and binds the exact public county bytes through
 `counties_json_sha256`. The app validates both schemas, the hash binding,
-zero-provider count/population, evaluable rural count, and facility-level CAH
-accounting before rendering. It never reconstructs the authoritative rural
+zero-record area count and population, evaluable nonmetro count, and facility-level CAH
+accounting before rendering. It never reconstructs the authoritative nonmetro
 median from one-decimal public distances.
 
-Version 0.2.0 replaces the historical public county asset with the exact outputs
+Dataset version 0.2.0 replaces the historical public county asset with the exact outputs
 of the network-disabled analytical build. The release includes the corrected
 county and summary assets at both controlled pipeline and served-app paths. The
 loader fails closed if those exact version-bound assets are absent or drift.
+
+The v0.3.0 display layer reads these frozen fields without modifying the dataset.
+`n_cardiologists` counts distinct mapped individual NPIs. A shared address can
+contribute more than one record. `n_cah_20plus_miles_to_nearest_cardiologist`
+counts facilities that meet the unrounded 20-mile distance threshold. A zero
+is interpretable as all mapped facilities being nearer only when `n_cah > 0`.
 
 The version-bound release also includes
 `county-universe.ids.txt`: all 3,144 Census 2025 Gazetteer FIPS in ascending
@@ -33,7 +39,7 @@ IDs, Connecticut planning-region rules, and all file hashes. Missing assets,
 hash drift, or internal control markers forbidden by the preflight stop the
 build before Next.js executes.
 
-Display topology is separately pinned under [`topology/`](./topology/README.md)
+Display topology is separately pinned in the [topology contract](./topology-contract.md)
 and is never an analytical input.
 
 See [`data-dictionary.json`](./data-dictionary.json) for the internal

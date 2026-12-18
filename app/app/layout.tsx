@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | Rural Cardiology Desert Atlas",
   },
   description:
-    "Area-level map across U.S. counties and county equivalents using qualifying NPPES-listed providers, great-circle distance, Critical Access Hospitals, and public contextual measures.",
+    "Compare mapped adult cardiology NPI records and great-circle proximity from Critical Access Hospitals and area reference points across U.S. counties and county equivalents.",
   keywords: [
     "rural health",
     "cardiology",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Vicky Muller Ferreira, MD" }],
   openGraph: {
     title: "Rural Cardiology Desert Atlas",
-    description: "Area-level map of qualifying NPPES-listed provider access metrics across U.S. counties and county equivalents.",
+    description: "Mapped adult cardiology NPI counts and Critical Access Hospital proximity across U.S. counties and county equivalents.",
     url: "https://atlas.heartlandprotocol.org",
     siteName: "Rural Cardiology Desert Atlas",
     type: "website",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Rural Cardiology Desert Atlas",
-    description: "Area-level map of qualifying NPPES-listed provider access metrics across U.S. counties and county equivalents.",
+    description: "Mapped adult cardiology NPI counts and Critical Access Hospital proximity across U.S. counties and county equivalents.",
     images: globalSocialImages.twitter,
   },
   robots: { index: true, follow: true },

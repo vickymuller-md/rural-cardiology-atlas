@@ -22,7 +22,7 @@ export function socialImageMetadata(fips: string | null, alt: string) {
 
 export function areaPageMetadata(county: County): Metadata {
   const title = `${county.county}, ${county.state}`;
-  const description = `${county.county} area summary: ${county.n_cardiologists} qualifying NPPES-listed providers assigned; ${county.miles_to_nearest_cardiologist ?? "n/a"} great-circle miles to the nearest canonical qualifying-provider location.`;
+  const description = `${county.county} has ${county.n_cardiologists} mapped adult cardiology NPI record${county.n_cardiologists === 1 ? "" : "s"}. The nearest mapped record is ${county.miles_to_nearest_cardiologist?.toFixed(1) ?? "n/a"} great-circle miles from the Census internal point.`;
   const socialImages = socialImageMetadata(county.fips, title);
   return {
     title,
@@ -54,19 +54,19 @@ export function ogCopyForFips(fips: string | null, index: CountyIndex): OgCopy {
     ? `${county.county}, ${STATE_ABBR_TO_NAME[county.state] ?? county.state}`
     : "Rural Cardiology Desert Atlas";
   const subtitle = county
-    ? `${county.n_cardiologists} qualifying provider${county.n_cardiologists === 1 ? "" : "s"} assigned · ${
+    ? `${county.n_cardiologists} mapped NPI record${county.n_cardiologists === 1 ? "" : "s"} · ${
         county.miles_to_nearest_cardiologist != null
-          ? `${county.miles_to_nearest_cardiologist.toFixed(1)} great-circle mi to nearest`
+          ? `${county.miles_to_nearest_cardiologist.toFixed(1)} mi from area point to nearest record`
           : "—"
       }`
-    : "Cardiology access across US counties and county equivalents";
+    : "Adult cardiology records and hospital proximity across the US";
   const tag = county
     ? county.n_cardiologists === 0
-      ? "NO QUALIFYING PROVIDER ASSIGNED"
+      ? "NO QUALIFYING RECORD MAPPED"
       : county.hpsa_primary_care
         ? "HPSA · PRIMARY CARE"
         : county.rural
-          ? "RURAL AREA"
+          ? "NONMETRO AREA"
           : "AREA REPORT"
     : "VERSION-PINNED PUBLIC DATA";
   return { county, title, subtitle, tag };

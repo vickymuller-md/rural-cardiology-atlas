@@ -19,8 +19,22 @@ describe("applyFilters", () => {
     expect(applyFilters(list, { ...DEFAULT_FILTERS, state: "TX" })).toHaveLength(2);
   });
 
-  it("filters rural only", () => {
-    expect(applyFilters(list, { ...DEFAULT_FILTERS, ruralOnly: true })).toHaveLength(2);
+  it("filters nonmetro only", () => {
+    expect(applyFilters(list, { ...DEFAULT_FILTERS, rucc: "nonmetro" })).toHaveLength(2);
+  });
+
+  it("covers each code and separates metro from both nonmetro adjacency groups", () => {
+    const codes = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const areas = codes.map((code) => c({ rucc_2023: code, rural: code > 3 }));
+    const selected = (rucc: typeof DEFAULT_FILTERS.rucc) =>
+      applyFilters(areas, { ...DEFAULT_FILTERS, rucc }).map((area) => area.rucc_2023);
+    expect(selected("metro")).toEqual([1, 2, 3]);
+    expect(selected("nonmetro")).toEqual([4, 5, 6, 7, 8, 9]);
+    expect(selected("adjacent")).toEqual([4, 6, 8]);
+    expect(selected("nonadjacent")).toEqual([5, 7, 9]);
+    for (const code of ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const) {
+      expect(selected(code)).toEqual([Number(code)]);
+    }
   });
 
   it("filters CAH only", () => {
@@ -36,7 +50,7 @@ describe("applyFilters", () => {
       applyFilters(list, {
         ...DEFAULT_FILTERS,
         state: "TX",
-        ruralOnly: true,
+        rucc: "nonmetro",
         hpsaOnly: true,
       })
     ).toHaveLength(1);

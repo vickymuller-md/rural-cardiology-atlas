@@ -1,5 +1,18 @@
 export const DATASET_LANDING_URL = "https://atlas.heartlandprotocol.org/about";
 export const DATASET_RELEASE_DATE = "2026-07-12";
+export const SOFTWARE_RELEASE_DATE = "2026-12-18";
+
+const SOFTWARE_RECORD = "https://zenodo.org/records/25369928";
+
+export const atlasReferences = {
+  software: "https://doi.org/10.5281/zenodo.25369928",
+  dataset: "https://doi.org/10.5281/zenodo.21323595",
+  concept: "https://doi.org/10.5281/zenodo.19634990",
+  preprint: "https://doi.org/10.20944/preprints202611.2726.v1",
+  figure: `${SOFTWARE_RECORD}/files/Figure_2_CAH_proximity.pdf?download=1`,
+  checks: `${SOFTWARE_RECORD}/files/Atlas-v0.3.0-table-checks.zip?download=1`,
+  instructions: `${SOFTWARE_RECORD}/files/START_HERE.txt?download=1`,
+} as const;
 
 export const datasetStructuredData = {
   "@context": "https://schema.org",
@@ -30,12 +43,11 @@ export const datasetStructuredData = {
     "United States counties",
   ],
   identifier: [
-    "https://doi.org/10.5281/zenodo.21323595",
+    atlasReferences.dataset,
     "RRID:SCR_028847",
   ],
   sameAs: [
-    "https://doi.org/10.5281/zenodo.21323595",
-    "https://doi.org/10.5281/zenodo.19634990",
+    atlasReferences.dataset,
     "https://scicrunch.org/resolver/RRID:SCR_028847",
     "https://www.ruralhealthinfo.org/resources/28561",
     "https://github.com/vickymuller-md/rural-cardiology-atlas/tree/v0.2.0",
@@ -58,15 +70,16 @@ export const datasetStructuredData = {
   },
   temporalCoverage: "2023/2026-07-10",
   measurementTechnique: [
-    "Preregistered selection of active individual NPPES records with a primary adult-cardiology taxonomy",
+    "One main-file address per eligible individual NPI with an active record and a primary adult-cardiology taxonomy",
     "Controlled Census batch geocoding with deterministic same-state HUD-USPS fallback",
-    "Great-circle distance from Census county internal points to canonical qualifying-provider locations",
+    "Great-circle separation from Census internal points and mapped Critical Access Hospitals to the nearest mapped adult cardiology record",
   ],
   variableMeasured: [
-    "Qualifying adult-cardiology provider count",
-    "Great-circle distance to nearest qualifying-provider location",
+    "Distinct qualifying individual NPIs assigned to each area",
+    "Great-circle miles from the Census internal point to the nearest mapped record",
     "Hospital and Critical Access Hospital counts",
-    "Primary-care HPSA designation",
+    "Critical Access Hospitals at least 20 miles from the nearest mapped record",
+    "Primary-care HPSA record including proposed withdrawal",
     "Rural-Urban Continuum Code",
     "Population and median household income",
     "Age-adjusted adult coronary-heart-disease prevalence",
@@ -109,4 +122,30 @@ export const datasetStructuredData = {
       contentSize: "744 bytes",
     },
   ],
+} as const;
+
+// Separate the software archive from the immutable county dataset.
+export const softwareStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "@id": `${DATASET_LANDING_URL}#software`,
+  name: "Rural Cardiology Desert Atlas",
+  description:
+    "Software and analyses comparing adult cardiology records and Critical Access Hospital proximity across US counties and county equivalents.",
+  version: "0.3.0",
+  datePublished: SOFTWARE_RELEASE_DATE,
+  identifier: atlasReferences.software,
+  sameAs: SOFTWARE_RECORD,
+  url: "https://atlas.heartlandprotocol.org",
+  codeRepository: "https://github.com/vickymuller-md/rural-cardiology-atlas",
+  programmingLanguage: ["TypeScript", "Python"],
+  creator: datasetStructuredData.creator,
+  license: "https://spdx.org/licenses/MIT.html",
+  isBasedOn: { "@id": datasetStructuredData["@id"] },
+  isPartOf: {
+    "@type": "CreativeWorkSeries",
+    name: "Rural Cardiology Desert Atlas releases",
+    identifier: atlasReferences.concept,
+  },
+  citation: atlasReferences.preprint,
 } as const;

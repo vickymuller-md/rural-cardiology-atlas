@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { X } from "lucide-react";
 import type { County } from "@/lib/types";
+import { ruccLabel } from "@/lib/filters";
+import { CAH_DEFINITION, DISTANCE_DEFINITION, RECORD_DEFINITION } from "@/lib/methodology";
 import { STATE_ABBR_TO_NAME } from "@/lib/fips";
 
 interface Props {
@@ -14,9 +16,19 @@ export function CountyPanel({ county, onClose }: Props) {
   if (!county) {
     return (
       <aside className="rounded-lg border border-[var(--color-grid)] bg-[var(--color-panel)] p-4 text-sm text-[var(--color-stone)]">
-        <p className="italic">
-          Select any county or county equivalent on the map to open its area summary.
+        <p className="font-medium text-[var(--color-cool)]">Read the map</p>
+        <p className="mt-2">
+          Select a shaded county or county equivalent for details. Compare
+          record counts with the CAH layer to see where a hospital may be far
+          from a listed practice even when its area has a record.
         </p>
+        <p className="mt-3">
+          The nearest record can lie across a county or state line. An area
+          with zero records may still have visiting or telehealth services.
+        </p>
+        <Link className="mt-3 inline-block underline" href="/about">
+          Definitions and limits
+        </Link>
       </aside>
     );
   }
@@ -28,12 +40,12 @@ export function CountyPanel({ county, onClose }: Props) {
       value: county.population != null ? formatInt(county.population) : "—",
     },
     {
-      label: "Qualifying NPPES-listed providers",
+      label: "Mapped individual NPIs",
       value: `${county.n_cardiologists}`,
       warn: county.n_cardiologists === 0,
     },
     {
-      label: "Great-circle miles to nearest qualifying provider",
+      label: "Area to nearest mapped record",
       value:
         county.miles_to_nearest_cardiologist != null
           ? `${formatNum(county.miles_to_nearest_cardiologist)} mi`
@@ -49,13 +61,13 @@ export function CountyPanel({ county, onClose }: Props) {
       warn: county.n_cah > 0,
     },
     {
-      label: "CAHs ≥20 mi from nearest qualifying provider",
-      value: `${county.n_cah_20plus_miles_to_nearest_cardiologist}`,
+      label: "CAHs ≥20 mi from nearest mapped record",
+      value: county.n_cah ? `${county.n_cah_20plus_miles_to_nearest_cardiologist} of ${county.n_cah}` : "—",
       warn: county.n_cah_20plus_miles_to_nearest_cardiologist > 0,
     },
     {
-      label: "HPSA — primary care",
-      value: county.hpsa_primary_care ? "Designated" : "No",
+      label: "Primary-care HPSA record",
+      value: county.hpsa_primary_care ? "Yes" : "No",
       warn: county.hpsa_primary_care,
     },
     {
@@ -66,8 +78,8 @@ export function CountyPanel({ county, onClose }: Props) {
           : "—",
     },
     {
-      label: "Rural-Urban Continuum (RUCC 2023)",
-      value: `${county.rucc_2023} · ${county.rural ? "Rural" : "Urban"}`,
+      label: "RUCC 2023",
+      value: ruccLabel(county.rucc_2023),
     },
   ];
 
@@ -103,8 +115,8 @@ export function CountyPanel({ county, onClose }: Props) {
             <dd
               className={
                 warn
-                  ? "font-semibold text-[var(--color-alert-deep)]"
-                  : "font-medium text-[var(--color-cool)]"
+                  ? "text-right font-semibold text-[var(--color-alert-deep)]"
+                  : "text-right font-medium text-[var(--color-cool)]"
               }
             >
               {value}
@@ -114,9 +126,7 @@ export function CountyPanel({ county, onClose }: Props) {
       </dl>
 
       <p className="text-xs leading-relaxed text-[var(--color-stone)]">
-        Distance is point-to-point, not road distance or travel time. A qualifying
-        NPPES record does not establish current practice, availability, licensure,
-        credentialing, or acceptance of patients.
+        {RECORD_DEFINITION} {DISTANCE_DEFINITION} {county.n_cah > 0 && CAH_DEFINITION}
       </p>
 
       <div className="flex flex-wrap gap-2 text-sm">
@@ -144,5 +154,5 @@ function formatInt(n: number): string {
 }
 
 function formatNum(n: number): string {
-  return n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+  return n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

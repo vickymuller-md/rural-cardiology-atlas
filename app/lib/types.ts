@@ -17,7 +17,9 @@ export interface County {
 
 export type CountyIndex = Record<string, County>;
 
-export type ChoroplethMetric = "density" | "distance";
+// Keep "density" for shared URLs. The underlying measure is a record count.
+export const METRICS = ["density", "distance", "cah-20"] as const;
+export type ChoroplethMetric = (typeof METRICS)[number];
 
 export interface NationalSummary {
   counties_json_sha256: string;

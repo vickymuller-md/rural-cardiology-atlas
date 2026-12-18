@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { EmbedSnippet } from "@/components/export/EmbedSnippet";
 import { loadAtlasData } from "@/lib/counties";
-import { datasetStructuredData } from "@/lib/dataset-metadata";
+import {
+  atlasReferences,
+  datasetStructuredData,
+  softwareStructuredData,
+} from "@/lib/dataset-metadata";
 import {
   DISTANCE_DEFINITION,
+  RECORD_DEFINITION,
   HPSA_LIMITATION,
   HPSA_SNAPSHOT_LABEL,
   PLACES_LABEL,
@@ -13,12 +18,12 @@ import {
 export const metadata: Metadata = {
   title: "Methodology",
   description:
-    "Preregistered sources, assignment rules, limitations, and citation for the Rural Cardiology Desert Atlas.",
+    "Atlas v0.3.0 software and analyses, frozen v0.2.0 data, hospital proximity map, verification files, methods and citations.",
 };
 
 export default async function AboutPage() {
   const { summary } = await loadAtlasData();
-  const structuredData = JSON.stringify(datasetStructuredData).replace(
+  const structuredData = JSON.stringify([datasetStructuredData, softwareStructuredData]).replace(
     /</g,
     "\\u003c"
   );
@@ -36,8 +41,32 @@ export default async function AboutPage() {
         <h1 className="mt-1 font-[var(--font-display)] text-4xl">About this atlas</h1>
       </header>
 
-      <section className="prose prose-slate max-w-none leading-relaxed">
-        <h2>Purpose and current estimate</h2>
+      <section className="space-y-4 leading-relaxed [&_h2]:mt-8 [&_h2]:font-[var(--font-display)] [&_h2]:text-2xl [&_a]:underline [&_a]:break-words [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-3">
+        <h2 id="software">Software and analyses · v0.3.0</h2>
+        <p>
+          The <a href={atlasReferences.software}>December 18, 2026 Zenodo release</a>{" "}
+          compares hospital proximity with the presence of a listed cardiology
+          record in the same county. It adds all nine rural–urban categories
+          and rates per 100,000 adults. The underlying{" "}
+          <a href={atlasReferences.dataset}>v0.2.0 map data</a> remain unchanged.
+        </p>
+        <ul>
+          <li>
+            <a href={atlasReferences.figure}>Figure 2 · Hospital map (PDF)</a>{" "}
+            shows individual hospital origins. The interactive map groups
+            hospitals by area.
+          </li>
+          <li>
+            <a href={atlasReferences.checks}>Table checks (ZIP)</a> includes
+            the files needed to verify the aggregate tables independently.
+          </li>
+          <li>
+            For the complete software, data, analyses and both figures, follow{" "}
+            <a href={atlasReferences.instructions}>START_HERE.txt</a> to combine
+            the five ZIP parts in order and check the archive before extraction.
+          </li>
+        </ul>
+        <h2 id="dataset">What the Atlas measures</h2>
         <p>
           The Rural Cardiology Desert Atlas presents area-level public data for
           the 3,144 counties and county equivalents in the 50 states and District
@@ -52,24 +81,45 @@ export default async function AboutPage() {
           . It contains no patient-level data.
         </p>
         <p>
-          Under the preregistered address-geocoding and fallback rules,{" "}
+          The Atlas describes one dimension of access, geographic proximity.
+          County counts show where adult cardiology records map. Hospital
+          distances show how close those records are to Critical Access Hospitals
+          (CAHs), including across county and state lines. A nearby practice may
+          have a waiting list or be outside a patient’s insurance network.
+          Neither measure captures affordability, transportation or referral
+          acceptance.
+        </p>
+        <p>
+          A <strong>zero-record area</strong> is a county or county equivalent
+          to which no qualifying individual National Provider Identifier (NPI)
+          was assigned. In dataset v0.2.0,{" "}
           <strong>
             {summary.zero_provider_count.toLocaleString("en-US")} of{" "}
             {summary.county_count.toLocaleString("en-US")} counties and county
             equivalents ({summary.zero_provider_pct.toFixed(1)}%)
           </strong>{" "}
-          had no qualifying provider assigned in the June 8, 2026 NPPES snapshot.
-          The Atlas counts {PROVIDER_DEFINITION}.
+          had zero mapped records in the June 8, 2026 snapshot of the National
+          Plan and Provider Enumeration System (NPPES). Local services may still exist.
         </p>
 
         <h2>Provider selection and location assignment</h2>
         <p>
-          Provider selection is restricted to Entity Type 1 records with exactly
-          one primary taxonomy flag and one of five adult-cardiology taxonomy
-          codes. Deactivation and reactivation dates are evaluated as of June 8,
-          2026. The counted unit is a distinct NPI after strict duplicate checks.
-          The Atlas uses the main-file Business Practice Location address; it does
-          not use the separate Practice Location Reference File.
+          The Atlas counts {PROVIDER_DEFINITION}. {RECORD_DEFINITION} We checked
+          deactivation and reactivation dates through June 8, 2026 and required
+          one primary specialty flag for an individual (Entity Type 1). The five
+          eligible codes cover cardiovascular disease (207RC0000X), interventional
+          cardiology (207RI0011X), clinical cardiac electrophysiology (207RC0001X),
+          advanced heart failure and transplant cardiology (207RA0001X), and
+          adult congenital heart disease (207RA0002X).
+        </p>
+        <p>
+          Using the primary specialty consistently identifies clinicians who
+          list cardiology as their principal field. This rule omits individuals
+          who list it only as a secondary specialty. To assign each NPI to one
+          area, we used the Business Practice Location in the{" "}
+          <a href="https://download.cms.gov/nppes/NPI_Files.html">NPPES main file</a>.
+          The separate Practice Location Reference File lists additional sites.
+          Excluding these can miss outreach clinics, especially in rural communities.
         </p>
         <p>
           Street-capable addresses are submitted to the Census Batch Geocoder
@@ -78,53 +128,93 @@ export default async function AboutPage() {
           coordinates. Direct-ineligible, tied, unmatched, or invalid matches with
           a syntactically valid ZIP receive one HUD-USPS fallback attempt using the
           unique highest same-state <code>BUS_RATIO</code> from the pinned 2025 Q4
-          release. HUD is a ZIP-level allocation proxy, not address-level geocoding;
-          fallback coordinates are Census county internal points. No method equates
-          postal ZIP5 with a Census ZCTA.
+          release. This ZIP-based proxy places the record at a Census county
+          internal point. Unresolved records contribute to neither counts nor
+          distances. No method equates postal ZIP5 with a Census ZCTA.
         </p>
         <p>
-          Provider counts and distances consume the same content-hashed canonical
-          provider-location table. {DISTANCE_DEFINITION}
+          {DISTANCE_DEFINITION} That point is a geographic reference, independent
+          of where people live. A distance of zero may reflect a shared proxy
+          point or rounding. It cannot verify a practice at the origin.
         </p>
 
         <h2>Hospitals and Critical Access Hospitals</h2>
         <p>
-          Hospitals are independently normalized and assigned from the pinned CMS
-          Hospital General Information release. <code>Facility ID</code> is treated
-          as an opaque identifier: numeric six-digit identifiers are CCNs, while
-          five-digit identifiers ending in <code>F</code> identify federal facilities.
-          CAH status requires the exact normalized hospital type and a numeric CCN.
-          The national ≥20-mile statistic counts distinct evaluable CAH facilities,
-          not counties containing a CAH. In this build,{" "}
+          We mapped facilities independently from the April 28, 2026{" "}
+          <a href="https://data.cms.gov/provider-data/dataset/xubh-q36u">
+            CMS Hospital General Information
+          </a>{" "}
+          file. A CAH must have a numeric six-digit CMS Certification Number
+          and the hospital type <code>CRITICAL ACCESS HOSPITALS</code> after
+          normalization. Each mapped CAH contributes one facility, even if
+          multiple facilities share a coordinate.
+        </p>
+        <p>
+          For each CAH we measured great-circle miles from its assigned point
+          to the nearest qualifying NPI coordinate nationwide. This origin can
+          differ from the area reference point. We used a fixed, round 20-mile
+          distance to compare assignment methods on the same scale. It has no
+          established clinical or regulatory meaning. We applied the threshold
+          before rounding. In this release,{" "}
           <strong>{summary.cah_gte_20_miles.toLocaleString("en-US")}</strong> of{" "}
           <strong>{summary.cah_evaluable.toLocaleString("en-US")}</strong> evaluable
-          in-scope CAHs ({summary.cah_gte_20_pct_evaluable.toFixed(1)}%) meet the
-          unrounded ≥20.0-mile threshold; {summary.cah_unmatched.toLocaleString("en-US")} of{" "}
-          {summary.cah_total_in_scope.toLocaleString("en-US")} in-scope CAHs lack an
-          evaluable canonical facility location.
+          CAHs ({summary.cah_gte_20_pct_evaluable.toFixed(1)}%) were at least
+          20 miles away. We excluded {summary.cah_unmatched.toLocaleString("en-US")} of{" "}
+          {summary.cah_total_in_scope.toLocaleString("en-US")} in-scope CAHs
+          because their locations could not be assigned.
+        </p>
+        <p>
+          The <a href="/?metric=cah-20#atlas">CAH map</a> counts facilities meeting
+          the threshold in each area. A zero means all mapped CAHs there were
+          closer than 20 miles. The map separately marks areas with no mapped
+          CAH. The national percentage uses facilities as its denominator.
         </p>
 
-        <h2>Contextual data</h2>
+        <h2>Comparing areas</h2>
+        <p>
+          The{" "}
+          <a href="https://www.ers.usda.gov/data-products/rural-urban-continuum-codes/documentation">
+            USDA 2023 Rural–Urban Continuum Codes (RUCC)
+          </a>{" "}
+          classify metropolitan counties (1–3) by the population of the whole
+          metro area. Codes 4–9 classify nonmetropolitan counties by their urban
+          population and ties to a metro area. Codes 4, 6 and 8 require a shared
+          border and at least 2% of employed residents commuting to central
+          metro counties. Codes 5, 7 and 9 do not meet both conditions.
+          The data field <code>rural</code> indicates RUCC 4–9. A CAH can also
+          be in a metropolitan county.
+        </p>
+        <p>
+          The map filters by individual RUCC code, metropolitan status or adjacency.
+          Filters affect which areas appear. All estimates use the same national
+          set of eligible destinations. A referral network could use the map
+          to identify areas for local review of clinic schedules, referral
+          criteria and routes on either side of a border.
+        </p>
+
+        <h2>Data years and geographic alignment</h2>
+        <p>
+          We linked area measures by five-digit FIPS code to the Census 2025
+          county universe. Matching geography preserves the original dates of
+          each source. The estimates describe different periods and cannot
+          establish a time trend.
+        </p>
         <ul>
           <li>
-            <strong>CDC PLACES:</strong> {PLACES_LABEL}. Source-suppressed and
+            {PLACES_LABEL}. Source-suppressed and
             unavailable area values remain null and are never imputed.
           </li>
           <li>
-            <strong>ACS 2024 five-year estimates:</strong> B01003 county population
-            and B19013 median household income.
+            The 2020–2024 American Community Survey (ACS) provided county
+            population (B01003) and median household income (B19013).
           </li>
           <li>
-            <strong>USDA RUCC 2023:</strong> the Atlas explicitly classifies RUCC
-            values 4–9 as rural and 1–3 as urban.
-          </li>
-          <li>
-            <strong>HRSA primary-care HPSA:</strong> {HPSA_SNAPSHOT_LABEL}. Included
+            {HPSA_SNAPSHOT_LABEL}. Included
             normalized statuses are <code>DESIGNATED</code> and{" "}
             <code>PROPOSED FOR WITHDRAWAL</code>. {HPSA_LIMITATION}
           </li>
           <li>
-            <strong>Census 2025 geography:</strong> the county Gazetteer defines
+            The Census 2025 county Gazetteer defines
             the analytical universe and county internal points. Locally vendored
             1:5,000,000 Census cartographic boundaries render the map only and do
             not assign entities or calculate distance.
@@ -133,13 +223,13 @@ export default async function AboutPage() {
 
         <h2>Versioning and reproducibility</h2>
         <p>
-          Every analytical input, canonical table, county asset, and national
-          summary is version-pinned and hash-validated. The browser loads the
-          precomputed raw-first national summary and verifies that its
-          <code> counties_json_sha256 </code> value matches the exact county JSON
-          bytes. It does not reconstruct the rural median from rounded public
-          distances. Automated release checks are versioned; there is no
-          unattended “latest” or automatic monthly publication path.
+          The application verifies the{" "}
+          <a href="/data/counties.json">area data</a> and{" "}
+          <a href="/data/summary.json">national summary</a> against a{" "}
+          <a href="/data/release-manifest.json">release manifest</a>.
+          The national nonmetro median uses unrounded distances. Public area
+          distances are rounded to one decimal place. The software can change
+          independently of the frozen v0.2.0 dataset.
         </p>
         <p>
           The April 2026 v0.1.0 Atlas result is superseded because its taxonomy,
@@ -163,9 +253,7 @@ export default async function AboutPage() {
           <li>
             Census matching can misassign a county. HUD-USPS fallback can misassign
             an individual provider or facility, omits PO-box-only and some other
-            ZIPs, and may contain rounded ratios. Direct-only, residential-ratio,
-            and state-unrestricted sensitivity analyses accompany the analytical
-            review.
+            ZIPs, and may contain rounded ratios.
           </li>
           <li>
             Fallback coordinates are county internal points and are coarser than
@@ -179,9 +267,9 @@ export default async function AboutPage() {
             capability, operating status on the review date, or service availability.
           </li>
           <li>
-            PLACES values are model-based adult CHD prevalence percentages, not
-            mortality, heart-failure prevalence, incidence, or individual risk.
-            ACS estimates have sampling uncertainty and use a 2024 five-year vintage.
+            PLACES estimates describe adult coronary heart disease prevalence.
+            They cannot establish mortality, incidence, heart failure prevalence
+            or individual risk. ACS estimates carry sampling uncertainty.
           </li>
           <li>
             The 50-state/DC analysis excludes Puerto Rico and all other US territories.
@@ -190,15 +278,19 @@ export default async function AboutPage() {
 
         <h2 id="citation-and-license">Citation and license</h2>
         <p>
-          Muller Ferreira V. <em>Rural Cardiology Desert Atlas</em> [software and
-          dataset]. 2026. Available from{" "}
-          <a href="https://atlas.heartlandprotocol.org">
-            atlas.heartlandprotocol.org
-          </a>
-          . Version-specific citation metadata accompanies each published release.
+          Muller Ferreira V. <em>Rural Cardiology Desert Atlas</em>. Software
+          and analyses, v0.3.0. Zenodo, December 18, 2026.{" "}
+          <a href={atlasReferences.software}>doi:10.5281/zenodo.25369928</a>.
         </p>
         <p>
-          Preserved source snapshot: {" "}
+          For the frozen data, cite{" "}
+          <a href={atlasReferences.dataset}>v0.2.0, doi:10.5281/zenodo.21323595</a>.
+          The <a href={atlasReferences.concept}>concept DOI</a> covers all versions.
+          The <a href={atlasReferences.preprint}>original preprint (v1)</a>{" "}
+          describes the earlier analysis.
+        </p>
+        <p>
+          The August 2026 source snapshot is preserved as{" "}
           <a
             href="https://archive.softwareheritage.org/swh:1:snp:27b71be623c7da033c43dbe246029467075a1b4b/"
             target="_blank"

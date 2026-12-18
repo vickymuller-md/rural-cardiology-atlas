@@ -152,7 +152,7 @@ async function loadTopology(
   }
   const digest = await sha256Hex(bytes);
   if (digest !== contract.sha256) {
-    contractError(`${contract.objectName} SHA-256 does not match the preregistered pin`);
+    contractError(`${contract.objectName} SHA-256 does not match the release pin`);
   }
   let parsed: unknown;
   try {

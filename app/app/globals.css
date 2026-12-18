@@ -12,15 +12,15 @@
   --color-grid: #e3dcd0;
   --color-grid-hi: #c5bcac;
   --color-cool: #0f2544;
-  --color-stone: #7a8593;
+  --color-stone: #526176;
   --color-signal: #2e6f5e;
   --color-signal-deep: #1e4e41;
   --color-alert: #ff6b55;
   --color-alert-deep: #e04a35;
   --color-critical: #d63a20;
 
-  /* Choropleth scale — 0 → 5+ qualifying providers (sequential, warm to cool) */
-  --color-choro-0: #d63a20;  /* Critical — zero qualifying providers assigned */
+  /* Choropleth scale — 0 → 5+ qualifying records (sequential, warm to cool) */
+  --color-choro-0: #d63a20;  /* Critical — zero qualifying records assigned */
   --color-choro-1: #ff9a6b;
   --color-choro-2: #f2c86a;
   --color-choro-3: #a6c487;

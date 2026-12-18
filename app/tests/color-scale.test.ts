@@ -39,6 +39,23 @@ describe("color-scale — distance metric", () => {
   });
 });
 
+describe("CAH proximity layer", () => {
+  it("uses precomputed facility counts, independently of area distance", () => {
+    const colors = legendFor("cah-20").map((item) => item.color);
+    expect(new Set(colors).size).toBe(4);
+    expect(colorFor(county({ n_cah: 0 }), "cah-20")).toBe(colors[0]);
+    expect(colorFor(county({ n_cah: 1, miles_to_nearest_cardiologist: 100 }), "cah-20")).toBe(colors[1]);
+    for (const n of [1, 2, 3, 4]) {
+      const area = county({
+        n_cah: n,
+        n_cah_20plus_miles_to_nearest_cardiologist: n,
+        miles_to_nearest_cardiologist: 0,
+      });
+      expect(colorFor(area, "cah-20")).toBe(colors[n === 1 ? 2 : 3]);
+    }
+  });
+});
+
 describe("legendFor", () => {
   it("returns 4 buckets for density", () => {
     expect(legendFor("density")).toHaveLength(4);

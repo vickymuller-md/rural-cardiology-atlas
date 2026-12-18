@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 import { loadCounties } from "@/lib/counties";
 import {
   DATASET_LANDING_URL,
-  DATASET_RELEASE_DATE,
+  SOFTWARE_RELEASE_DATE,
 } from "@/lib/dataset-metadata";
 
 const SITE_URL = "https://atlas.heartlandprotocol.org";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { list } = await loadCounties();
-  const lastModified = new Date(`${DATASET_RELEASE_DATE}T00:00:00Z`);
+  const lastModified = new Date(`${SOFTWARE_RELEASE_DATE}T00:00:00Z`);
 
   return [
     {
